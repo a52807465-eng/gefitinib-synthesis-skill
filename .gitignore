@@ -1,2 +1,15 @@
+__pycache__/
+*.pyc
+.env
+*.key
+.DS_Store
+
+# 모델 데이터는 용량이 커서 올리지 않는다 (README의 설치 절차로 각자 받는다)
 aizynth_data/
+*.hdf5
+*.onnx
+*.csv.gz
+
+# 실행 산출물
 results/
+assets/*.png
