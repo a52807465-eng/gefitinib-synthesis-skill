@@ -1,0 +1,32 @@
+{
+  "target": {
+    "name": "게피티닙",
+    "smiles": "COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1"
+  },
+  "source": "aizynthfinder",
+  "route_index": 1,
+  "is_solved": true,
+  "n_steps": 2,
+  "steps": [
+    {
+      "step": 1,
+      "reaction_smiles": "ClCCCN1CCOCC1.COc1cc2c(Cl)ncnc2cc1O>>COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1",
+      "reactants": [
+        "ClCCCN1CCOCC1",
+        "COc1cc2c(Cl)ncnc2cc1O"
+      ],
+      "product": "COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1",
+      "reaction_type": "Williamson 에터 합성 (페놀의 O-알킬화)"
+    },
+    {
+      "step": 2,
+      "reaction_smiles": "Nc1ccc(F)c(Cl)c1.COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1>>COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1",
+      "reactants": [
+        "Nc1ccc(F)c(Cl)c1",
+        "COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1"
+      ],
+      "product": "COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1",
+      "reaction_type": "퀴나졸린 C4 위치의 아릴 아민화"
+    }
+  ]
+}

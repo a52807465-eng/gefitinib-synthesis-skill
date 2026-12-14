@@ -8,8 +8,7 @@ __pycache__/
 aizynth_data/
 *.hdf5
 *.onnx
-*.csv.gz
 
-# 실행 산출물
-results/
-assets/*.png
+# results/ 는 보고서의 근거 자료이므로 올린다.
+# 단, 모델 원시 출력 중 용량이 큰 압축 파일만 제외한다.
+results/*.json.gz
