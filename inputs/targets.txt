@@ -1,0 +1,2 @@
+COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1
+CCN(CC)CC(=O)Nc1c(C)cccc1C
