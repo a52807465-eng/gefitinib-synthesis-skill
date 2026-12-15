@@ -1,14 +1,27 @@
-__pycache__/
-*.pyc
-.env
-*.key
-.DS_Store
-
-# 모델 데이터는 용량이 커서 올리지 않는다 (README의 설치 절차로 각자 받는다)
-aizynth_data/
+# --- 대용량 데이터·모델 파일 (GitHub 100MB 제한) ---
 *.hdf5
 *.onnx
+*.pickle
+*.pkl
+*.json.gz
+*.csv.gz
+data/
+aizynth_data/
+public_data/
 
-# results/ 는 보고서의 근거 자료이므로 올린다.
-# 단, 모델 원시 출력 중 용량이 큰 압축 파일만 제외한다.
-results/*.json.gz
+# --- 비밀키 (절대 올리지 않는다) ---
+.env
+.env.*
+*.key
+secrets.*
+config.local.yml
+
+# --- 파이썬 ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+
+# --- macOS ---
+.DS_Store
