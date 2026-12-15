@@ -28,6 +28,22 @@ description: 물질 정보(화합물명 또는 SMILES)를 입력받아 합성 �
 보고서의 방법 절에는 **두 LLM을 따로 적는다.** 둘의 설정은 별개이며, SynthEx
 내부에서 Solar를 호출했다는 사실만으로 보고서 작성 LLM 요건이 충족되지 않는다.
 
+## 0.1 실행 환경 준비
+
+Apple Silicon 맥에서는 Parrot, rxn_yields, ASKCOS 세 모델을 직접 설치할 수 없다.
+각각 리눅스 전용 conda 환경 파일, Python 3.6 고정, 인텔용 컨테이너 이미지 때문이다.
+모두 linux/amd64 컨테이너 안에서 실행한다.
+
+ASKCOS를 실행하기 전에 Docker Desktop 설정에서
+"Use Rosetta for x86_64/amd64 emulation on Apple Silicon" 을 끈다.
+Rosetta 는 AVX 명령어를 제공하지 않아 TensorFlow 기동이 사실상 끝나지 않는다.
+끄면 QEMU 번역으로 바뀌어 기동에 성공한다. AVX 미지원 경고는 그대로 출력되지만
+서버는 정상 동작한다. RAM 할당은 10 GiB 이상을 권한다.
+이 설정을 끄면 다른 컨테이너의 실행 속도는 느려진다.
+
+컨테이너는 삭제하지 말고 재사용한다. `docker start <이름>` 으로 다시 켠다.
+환경 구성에 시간이 오래 걸리므로 `--rm` 을 쓰지 않는다.
+
 ## 1. 반드시 지켜야 할 규칙
 
 1. **없는 값을 만들지 않는다.** 모델이 내지 않은 수치를 추정해 적지 않는다.
@@ -56,6 +72,18 @@ python scripts/00_setup_check.py --input "<화합물명 또는 SMILES>"
 ### 2-2. 실행
 제공된 설정과 상한을 그대로 쓴다. API 키는 환경변수에서만 읽고 **보고서나
 기록 파일에 키를 적지 않는다.**
+
+Apple Silicon 맥에서는 Parrot, rxn_yields, ASKCOS 를 직접 설치할 수 없으므로
+linux/amd64 컨테이너 안에서 실행한다. 각 모델이 어느 컨테이너의 어느 conda 환경에서
+도는지는 아래와 같다.
+
+| 모델 | 컨테이너 | conda 환경 | 실행 명령 |
+|---|---|---|---|
+| AiZynthFinder | 호스트 직접 실행 | aizynth-env (Python 3.12) | `aizynthcli --config config.yml --smiles smiles.txt --output out.json.gz` |
+| ASKCOS context_recommender | askcos2_core 컨테이너 (`registry.gitlab.com/mlpds_mit/askcosv2/askcos2_core/context_recommender:1.0-cpu`) | 서버 내장 | `POST http://localhost:9901/api/v2/condition/FP` 로 요청 전송 |
+| Parrot | `parrot-amd64` (continuumio/miniconda3, --platform linux/amd64) | `parrot` | `docker exec -w /work/Parrot parrot-amd64 conda run -n parrot python inference.py --config_path configs/config_inference_use_uspto.yaml --input_path /work/og-final/results/parrot_input.txt --output_path /work/og-final/results/parrot_raw.csv --gpu -1` |
+| Yield-BERT (rxn_yields) | `rxnyields-amd64` (continuumio/miniconda3, --platform linux/amd64) | `yields` | `scripts/yieldbert_infer.py` 실행 |
+
 ```bash
 # 경로 (둘 중 가능한 것을 쓰고, 둘 다 돌렸으면 비교한다)
 python scripts/01_route_synthex.py       --smiles "<SMILES>"
@@ -159,7 +187,25 @@ python scripts/10_collect_summary.py
 ### 4.3 ASKCOS context_recommender — 반응 조건
 - **저장소**: https://gitlab.com/mlpds_mit/askcosv2/context_recommender
 - **실행 방식**: 로컬 컨테이너 서버에 JSON 요청
-- **입력**: `{"smiles": ["<반응 SMILES>"], "reagents": [], "n_conditions": 3}`
+- **입력**: `{"smiles": "<반응 SMILES>", "reagents": [], "n_conditions": 10}`
+  - `smiles` 는 문자열이다. 리스트가 아니다.
+  - 엔드포인트: `POST http://localhost:9901/api/v2/condition/FP`
+  - `model_type` 은 FP 또는 GRAPH (대문자) 이다.
+  - 그 외 경로: `/health`, `/api/v1/condition`, `/api/v1/condition_uncleaned`,
+    `/api/v1/condition_cleaned`, `/api/v2/predict/{model_type}`
+  - 요청 예시: `{"smiles": "<반응 SMILES 문자열>", "reagents": [], "n_conditions": 10}`
+  - SKILL.md 4.3절의 미확인 사항 — smiles 를 리스트로 적고 있었으나 서버 실행으로
+    문자열임을 확인해 수정했다.
+- **실행 절차**:
+  1. 컨테이너 기동
+  2. `/health` 로 응답 확인
+  3. 요청 전송
+  - 첫 요청은 모델 적재 때문에 약 62초, 이후 n=3 약 6.4초, n=10 약 20.4초가 걸린다.
+- **n_conditions 주의**: 요청 후보 수에 따라 반환되는 후보 집합이 달라지는 경우가 있다.
+  예제 반응 CCBr.O>>CCO 에서는 n=3 결과가 n=10 목록의 3·4·5위였고 1·2위가 빠졌다.
+  게피티닙 경로에서는 n=3 결과가 n=10 의 1·2·3위와 일치했다.
+  따라서 n=10 으로 요청하고 상위 3개를 보고하되, 몇 위인지 함께 적는다.
+- **출력 파일**: `results/askcos_raw.json` — 후보마다 `agents`, `temperature`, `score`
 - **출력 파일**: `results/askcos_raw.json` — 후보마다 `agents`, `temperature`, `score`
 - **해석 주의**:
   - `temperature` 는 **켈빈**이다. 보고서에는 섭씨로 환산하고 괄호에 원본값을 남긴다
@@ -170,13 +216,21 @@ python scripts/10_collect_summary.py
 
 ### 4.4 Parrot — 반응 조건
 - **저장소**: https://github.com/wangxr0526/Parrot
-- **설치**: `conda env create -f envs_cpu.yaml` →
-  `python preprocess_script/download_data.py`
+- **설치 (컨테이너 기준)**:
+  1. `continuumio/miniconda3` 이미지를 `--platform linux/amd64` 로 띄운다.
+  2. 저장소를 마운트한 뒤 `conda env create -f envs_cpu.yaml` 을 실행한다.
+  맥에서 직접 설치는 되지 않는다.
+- **download_data.py 의 압축 해제 실패 대처**:
+  스크립트가 리눅스 `unzip` 명령을 호출하는데 miniconda 이미지에 `unzip` 이 없다.
+  저장소 코드를 고치지 말고 파이썬 `zipfile` 로 같은 위치에 해제한다.
 - **입력**: 반응 SMILES 한 줄을 텍스트 파일에 저장 (`test_files/input_demo.txt` 형식 확인)
 - **실행**: `python inference.py --config_path configs/config_inference_use_uspto.yaml --input_path input.txt --output_path predicted.csv --gpu -1`
 - **출력 파일**: `results/parrot_raw.csv` — `catalyst1`, `solvent1/2`, `reagent1/2`, `scores`
 - **해석 주의**:
-  - 공개 USPTO 설정에는 **온도 칸이 없다.** 온도는 ASKCOS에서만 가져온다
+  - 공개 USPTO 설정에는 **온도 칸이 없다.** 온도는 ASKCOS에서만 가져온다.
+    실행 시 설정 출력에 `use_temperature: false` 가 찍힌다.
+  - CSV 의 `rxn_smiles` 칸은 각 반응의 첫 행에만 채워져 있고 top-2 이후 행은 비어 있다.
+    요약 전에 빈 칸을 위 행 값으로 채워 어느 후보가 어느 단계인지 구분한다.
   - 성분이 들어간 칸 이름을 그대로 기록한다 (에탄올이 `reagent1` 이면 reagent로 적는다)
   - `scores` 는 빔 서치 순위 점수(음수)다
   - **ASKCOS의 score와 Parrot의 scores는 정의가 달라 서로 비교하지 않는다**
@@ -185,10 +239,30 @@ python scripts/10_collect_summary.py
 
 ### 4.5 Yield-BERT (rxn_yields) — 산출율
 - **저장소**: https://github.com/rxn4chemistry/rxn_yields
-- **설치**: conda `python=3.6` + `rdkit=2020.03.3.0` + `pip install -e .`
-  (Python 3.6 고정이라 Apple Silicon 로컬에서는 어렵다 → Colab 또는 리눅스)
+- **설치 (컨테이너 기준)**:
+  - `linux/amd64` 컨테이너 안에서 README 절차대로 설치한다.
+  - `conda create python=3.6`, `conda install -c rdkit rdkit=2020.03.3.0`,
+    `pip install -e .` 순서로 수행한다.
+  - `tmap` 은 시각화용이며 수율 예측에 필요 없으므로 생략 가능하다.
+  - 설치되는 버전: torch 1.5.1, transformers 2.11.0,
+    simpletransformers 0.34.4, rxnfp 0.0.7
+- **체크포인트 경로**:
+  `trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10`
 - **입력**: 반응 SMILES (반응물·조건 성분 `>>` 생성물)
 - **출력**: 값 1개 = 조건 조합 1개의 예측 수율(%) → `results/yieldbert_route_results.json`
+- **라벨 표준화 주의 (반드시 넣는다)**:
+  학습 시 수율을 `(수율 - 평균) / 표준편차` 로 표준화했다.
+  따라서 모델 출력은 퍼센트가 아니며, 퍼센트 = 출력 × 표준편차 + 평균 으로 되돌려야 한다.
+  평균과 표준편차는 저장돼 있지 않으므로 학습 분할을 재현해 계산한다.
+  분할은 `Dreher_and_Doyle_input_data.xlsx` 의 시트 `FullCV_01` 에서
+  앞에서부터 2767행(`iloc[:2768-1]`)이다. 무작위가 아니다.
+  재현한 값은 평균 32.7096%, 표준편차 27.1625% 이다.
+  되돌리지 않고 출력을 그대로 퍼센트로 읽으면 보고서 수치가 전부 틀린다.
+- **검증 절차**:
+  학습에 쓰지 않은 반응으로 예측한 뒤 되돌린 값과 실제 수율의 R² 를 계산한다.
+  0.9 이상이면 되돌리기가 맞다고 본다.
+  이번 실행에서는 200건으로 R² 0.9361 이었다.
+- **실행 스크립트**: `scripts/yieldbert_infer.py`
 - **해석 주의**: §5 판정을 통과해야 수율로 쓴다
 
 ### 4.6 DRFP + 회귀 — 산출율
@@ -348,3 +422,6 @@ Yield-BERT와 DRFP 회귀 모델은 **아릴 할라이드 + 아민의 Buchwald�
 | 차수 | 보고서의 문제 | 고친 절 | 고친 내용 |
 |---|---|---|---|
 | 1 | (예) 실패 원인이 누락됨 | §8.5 | 실패를 세 문장 구조로 쓰도록 명시 |
+| 2 | ASKCOS 요청 형식이 미확인이었고 smiles 를 리스트로 적고 있었음 | §4.3 | 서버 실행으로 문자열임을 확인해 수정 |
+| 3 | Apple Silicon 설치 불가 모델의 실행 방법이 없었음 | §0.1 | 컨테이너 실행과 Rosetta 설정을 명시 |
+| 4 | Yield-BERT 출력을 퍼센트로 오인할 수 있었음 | §4.5 | 표준화 되돌리기와 검증 절차를 명시 |
