@@ -3,7 +3,9 @@ import json
 import os
 import datetime
 
-MANIFEST = os.path.join("results", "manifest.json")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(_HERE)
+MANIFEST = os.path.join(ROOT, "results", "manifest.json")
 
 
 def _now():
@@ -13,12 +15,15 @@ def _now():
 def load():
     if os.path.exists(MANIFEST):
         with open(MANIFEST, encoding="utf-8") as f:
-            return json.load(f)
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+        return {"created_at": _now(), "input": {}, "stages": [], "generated_files": []}
     return {"created_at": _now(), "input": {}, "stages": [], "generated_files": []}
 
 
 def save(m):
-    os.makedirs("results", exist_ok=True)
+    os.makedirs(os.path.dirname(MANIFEST), exist_ok=True)
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(m, f, ensure_ascii=False, indent=2)
 

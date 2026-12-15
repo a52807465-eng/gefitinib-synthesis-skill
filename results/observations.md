@@ -77,7 +77,7 @@ Nc1ccc(F)c(Cl)c1 . COc1cc2c(=O)[nH]cnc2cc1F >> COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc
 
 ## 5. 환경·재현성 문제 (실행 전 설정 오류)
 
-공개된 저장소를 설치하는 과정에서 네 건이 막혔다. 모두 화학적 문제가 아니라
+공개된 저장소를 설치하는 과정에서 여섯 건이 막혔다. 모두 화학적 문제가 아니라
 **배포 환경의 노후화 문제**였다. 논문과 함께 공개된 도구가 시간이 지나면
 그대로는 재현되지 않는다는 사례로 기록한다.
 
@@ -87,6 +87,8 @@ Nc1ccc(F)c(Cl)c1 . COc1cc2c(=O)[nH]cnc2cc1F >> COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc
 | 2 | `download_public_data` 가 403으로 중단 | ZINC 재고 파일(663 MB)에 대한 figshare의 자동 다운로드 거부 | 브라우저로 직접 받아 배치 |
 | 3 | `aizynthcli` 실행 시 ImportError | `pyarrow` 최신 버전이 NumPy 2.0 이상을 요구하나 `numba` 의존성 때문에 NumPy가 1.26.4로 고정됨 | `pyarrow==18.1.0` 으로 내림 |
 | 4 | 모델 파일을 찾지 못함 | `config.yml` 이 생성되지 않아 직접 작성했는데 상대 경로를 사용함 | 절대 경로로 수정 |
+| 5 | Parrot의 envs_cpu.yaml 로 conda 환경을 생성할 수 없음 | 리눅스 서버 환경을 그대로 내보낸 파일이며 리눅스 전용 패키지(_libgcc_mutex, libgcc-ng, libstdcxx-ng, ld_impl_linux-64)가 빌드 문자열까지 고정되어 있음. 기준 파이썬 3.7은 osx-arm64 빌드가 존재하지 않음 | 미해결 |
+| 6 | ASKCOS context_recommender 서버가 기동을 완료하지 못함 | Dockerfile이 tensorflow-cpu==2.7.4를 설치하는데 리눅스 ARM용 배포 파일이 없어 --platform linux/amd64로 빌드함. 번역 실행 계층(Rosetta)이 AVX 명령어를 제공하지 않아 TensorFlow가 대체 경로로 동작하며, 기동 후 CPU 99%를 누적 71분간 사용하면서 9901 포트를 열지 못함. 교착이 아니라 실행 불가 수준의 지연임 | 미해결. 컨테이너를 중지함. 참고: 이미지 빌드는 3분 12초에 성공했고 모델 파일(v1 148MB, v2 2.9GB)도 모두 받았음 |
 
 실행 환경: macOS (Apple Silicon M3), Python 3.12, conda 환경 `aizynth-env`.
 
@@ -97,5 +99,29 @@ Nc1ccc(F)c(Cl)c1 . COc1cc2c(=O)[nH]cnc2cc1F >> COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc
 - [ ] ASKCOS 조건 추천 결과와 성분 충돌 검토
 - [ ] Parrot 조건 추천 결과
 - [ ] Yield-BERT 수율 예측 (2단계는 적용 가능 예상)
-- [ ] DRFP 회귀 수율 예측
+- [x] DRFP 회귀 수율 예측
 - [ ] 조건 모델이 추천한 온도에서의 물질 상태 (EPI Suite)
+
+## 6. 실행하지 않은 모델과 사유
+
+SynthEx — 실행하지 않았다. 수업 실행 기록에서 아스피린 1단계조차 생성하지 못하고
+  status: failed, current_stage: routes 로 중단된 것이 확인되었다. 중단 원인은 구조 편집
+  단계에서 현재 분자에 없는 원자 번호를 참조한 ValueError 이며 재제안 3회가 소진되었다.
+  게피티닙은 아스피린보다 고리 수와 작용기가 많아 성공 가능성이 낮다고 판단했다.
+  주의: 이 실패 기록은 수업에서 관찰한 실행이며 본 과제에서 직접 실행한 결과가 아니다.
+rxn_yields — 실행하지 않았다. Python 3.6과 rdkit 2020.03.3.0 조합을 osx-arm64에서
+  구성할 수 없다. 리눅스 환경 또는 Colab이 필요하다.
+
+## 7. DRFP 수율 예측 결과
+
+학습: AZ 전자실험노트 자료, split 1,
+      RandomForestRegressor(n_estimators=1000, random_state=42)
+성적: R² 0.2311, MAE 20.82 퍼센트포인트. 학습 자료의 평균 수율은 40.58%이다.
+결과: 1단계(에터 형성, 적용 불가) 38.75%, 2단계(아릴 아민화, 적용 가능) 37.51%
+      조건 대입 시 1단계 32.82~44.00%, 2단계 31.71~42.10%
+관찰: 서로 다른 반응 유형임에도 두 단계의 예측값 차이가 1.2 퍼센트포인트에 불과하다.
+      적용 범위 밖인 1단계가 오히려 더 높은 값을 보였다.
+      학습 자료에 100%를 초과하는 수율 기록(최대 102.97%)이 포함되어 있다.
+근거 파일: results/drfp_route_results.json
+
+## 작성 중 — 다음 실행에서 채울 항목

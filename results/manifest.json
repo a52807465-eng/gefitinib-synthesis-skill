@@ -1,93 +1,20 @@
 {
-  "created_at": "2026-12-14T23:06:40+09:00",
-  "input": {
-    "name": "게피티닙",
-    "smiles": "COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1",
-    "input_was": "smiles"
-  },
+  "created_at": "2026-12-15T17:06:24+09:00",
+  "input": {},
   "stages": [
     {
-      "stage": "입력 확인",
+      "stage": "06_yield_drfp",
       "status": "success",
-      "model": null,
-      "version": null,
+      "model": "RandomForestRegressor",
+      "version": "{'n_folded_length': 2048, 'min_radius': 0, 'radius': 3, 'rings': True}",
       "failure_category": null,
-      "note": "게피티닙 / COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1",
-      "timestamp": "2026-12-14T23:06:40+09:00"
-    },
-    {
-      "stage": "경로 추출",
-      "status": "success",
-      "model": "aizynthfinder",
-      "version": null,
-      "failure_category": null,
-      "note": "게피티닙 / 경로 0 / 2단계",
-      "timestamp": "2026-12-14T23:24:20+09:00"
-    },
-    {
-      "stage": "경로 추출",
-      "status": "success",
-      "model": "aizynthfinder",
-      "version": null,
-      "failure_category": null,
-      "note": "게피티닙 / 경로 1 / 2단계",
-      "timestamp": "2026-12-14T23:24:20+09:00"
-    },
-    {
-      "stage": "경로 추출",
-      "status": "success",
-      "model": "aizynthfinder",
-      "version": null,
-      "failure_category": null,
-      "note": "게피티닙 / 경로 2 / 2단계",
-      "timestamp": "2026-12-14T23:24:20+09:00"
-    },
-    {
-      "stage": "경로 추출",
-      "status": "success",
-      "model": "aizynthfinder",
-      "version": null,
-      "failure_category": null,
-      "note": "게피티닙 / 경로 3 / 2단계",
-      "timestamp": "2026-12-14T23:24:21+09:00"
-    },
-    {
-      "stage": "경로 추출",
-      "status": "success",
-      "model": "aizynthfinder",
-      "version": null,
-      "failure_category": null,
-      "note": "게피티닙 / 경로 1 / 2단계",
-      "timestamp": "2026-12-14T23:26:30+09:00"
-    },
-    {
-      "stage": "구조 이미지",
-      "status": "success",
-      "model": null,
-      "version": null,
-      "failure_category": null,
-      "note": "PNG 9개 생성",
-      "timestamp": "2026-12-14T23:26:45+09:00"
+      "note": "DRFP 회귀 예측 실행 (첫 번째 split 사용)",
+      "timestamp": "2026-12-15T17:06:24+09:00"
     }
   ],
   "generated_files": [
-    "/tmp/route_0.json",
-    "results/routes.json.gz",
-    "/tmp/route_1.json",
-    "/tmp/route_2.json",
-    "/tmp/route_3.json",
-    "results/route_reactions.json",
-    "assets/target.png",
-    "assets/step1_reaction.png",
-    "assets/step1_reactant1.png",
-    "assets/step1_reactant2.png",
-    "assets/step1_product.png",
-    "assets/step2_reaction.png",
-    "assets/step2_reactant1.png",
-    "assets/step2_reactant2.png",
-    "assets/step2_product.png",
-    "assets/captions.md"
+    "/Users/haneul/og-final/results/drfp_route_results.json"
   ],
   "status": "success",
-  "current_stage": "구조 이미지"
+  "current_stage": "06_yield_drfp"
 }

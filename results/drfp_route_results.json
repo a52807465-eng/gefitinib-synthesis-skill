@@ -1,0 +1,88 @@
+{
+  "training_data": {
+    "path": "/Users/haneul/tools/drfp/data/az/az-2048-3-true.pkl.gz",
+    "n_splits": 10,
+    "split_index_used": 0,
+    "yield_scale": "percent (0-100)",
+    "yield_range_observed": {
+      "min": 0.0,
+      "max": 102.97,
+      "mean": 40.58
+    },
+    "note": "학습 자료에 100% 를 넘는 수율 기록이 포함되어 있다 (최대 102.97)."
+  },
+  "model": {
+    "type": "RandomForestRegressor",
+    "hyperparameters": {
+      "n_estimators": 1000,
+      "random_state": 42
+    }
+  },
+  "metrics": {
+    "r2": 0.23105746641155334,
+    "mae_percentage_points": 20.817898599236372
+  },
+  "drfp_params": {
+    "n_folded_length": 2048,
+    "min_radius": 0,
+    "radius": 3,
+    "rings": true
+  },
+  "input_includes_conditions": false,
+  "steps": [
+    {
+      "step": 1,
+      "reaction_smiles": "ClCCCN1CCOCC1.COc1cc2c(Cl)ncnc2cc1O>>COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1",
+      "reaction_type": "Williamson 에터 합성 (페놀의 O-알킬화)",
+      "applicable_as_yield_prediction": false,
+      "raw_model_output_percent": 38.74800489599284,
+      "condition_substitution_from_training_data": [
+        {
+          "solvent": "C1COCCO1",
+          "base": "C(=O)([O-])[O-].[Cs+].[Cs+]",
+          "occurrence_count": 256,
+          "predicted_percent": 44.000331942085595
+        },
+        {
+          "solvent": "CC1=CC=CC=C1",
+          "base": "CC(C)(C)[O-].[Na+]",
+          "occurrence_count": 130,
+          "predicted_percent": 32.81708254761901
+        },
+        {
+          "solvent": "CC1=CC=CC=C1",
+          "base": "C(=O)([O-])[O-].[Cs+].[Cs+]",
+          "occurrence_count": 88,
+          "predicted_percent": 35.55572321367517
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "reaction_smiles": "Nc1ccc(F)c(Cl)c1.COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1>>COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1",
+      "reaction_type": "퀴나졸린 C4 위치의 아릴 아민화",
+      "applicable_as_yield_prediction": true,
+      "raw_model_output_percent": 37.50838324123099,
+      "condition_substitution_from_training_data": [
+        {
+          "solvent": "C1COCCO1",
+          "base": "C(=O)([O-])[O-].[Cs+].[Cs+]",
+          "occurrence_count": 256,
+          "predicted_percent": 42.10376838833385
+        },
+        {
+          "solvent": "CC1=CC=CC=C1",
+          "base": "CC(C)(C)[O-].[Na+]",
+          "occurrence_count": 130,
+          "predicted_percent": 31.71107744044845
+        },
+        {
+          "solvent": "CC1=CC=CC=C1",
+          "base": "C(=O)([O-])[O-].[Cs+].[Cs+]",
+          "occurrence_count": 88,
+          "predicted_percent": 33.83030666785993
+        }
+      ]
+    }
+  ]
+}
