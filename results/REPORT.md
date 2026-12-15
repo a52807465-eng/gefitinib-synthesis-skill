@@ -34,7 +34,15 @@
 | 3 | 얼마나 얻는가 | Yield-BERT (rxn_yields), DRFP + 회귀 |
 | 4 | 실제로 일어나는가 | 실행하지 않음 (선택 단계, §2.4 참조) |
 
-SynthEx는 이 과제에서 실행하지 않았다. 이유는 §2.4에 적는다.
+화학 경로 추론 LLM인 SynthEx는 이 과제에서 실행하지 못했다. 공개 저장소
+(https://github.com/schwallergroup/synthex) 를 받아 `uv sync --python 3.11 --frozen`
+으로 설치하고 오프라인 데모(nature-demo, CCCC)까지 실행했으나, 이 데모는 저장된 LLM
+응답을 재생한 것(simulated LLM responses replayed: 5)이며 실제 API 호출이 아니다.
+실제 타깃 계획은 자격증명 미보유로 실행하지 못했다. 공개 저장소는 Gemini 전용이며
+`GEMINI_API_KEY` 를 요구하고 기본 모델은 `gemini-3.1-pro-preview` 이다. 소스에
+`base_url` 이나 OpenAI 호환 엔드포인트 설정이 없어 Solar Pro 4 로 연결할 수 없다.
+수업에서 사용한 Solar 어댑터는 강사가 제공한 것이며 공개 저장소에 포함되어 있지 않다
+(근거: `results/observations.md` §6).
 
 ### 2.2 실행 환경
 
@@ -68,10 +76,36 @@ ASKCOS의 경우 요청 전에 `/health` 엔드포인트로 응답 확인을 수
 
 (근거: `results/route_reactions.json` 의 `steps[].reaction_smiles` 및 `results/manifest.json` 의 `stages[].input_smiles`)
 
-### 2.4 실행하지 않은 모델과 사유
+### 2.4 SynthEx — 설치 및 오프라인 데모, 실제 타깃 계획 미실행
 
-- **SynthEx**: 실행하지 않았다. 수업 실행 기록에서 아스피린 1단계조차 생성하지 못하고 `status: failed`, `current_stage: routes`로 중단된 것이 확인되었다. 중단 원인은 구조 편집 단계에서 현재 분자에 없는 원자 번호를 참조한 ValueError이며 재제안 3회가 소진되었다. 게피티닙은 아스피린보다 고리 수와 작용기가 많아 성공 가능성이 낮다고 판단했다. 이 실패 기록은 수업에서 관찰한 실행이며 본 과제에서 직접 실행한 결과가 아니다 (근거: `results/observations.md` §6, SKILL.md §4.1).
-- **EPI Suite, MOPAC, Discovery Studio Visualizer**: §8 선택 가산점 분석 단계이나 이번 실행에서는 수행하지 않았다.
+SynthEx는 공개 저장소를 받아 설치했고 오프라인 데모까지 실행했으나, 실제 타깃 계획은
+자격증명 미보유로 실행하지 못했다.
+
+**설치**: 저장소 https://github.com/schwallergroup/synthex 를 받아 `uv` 로 설치했다.
+`uv sync --python 3.11 --frozen` 으로 10개 패키지가 설치되었고 Python 3.11.18 환경이다
+(근거: `results/observations.md` §6).
+
+**오프라인 데모 실행 성공**: `demo/run_demo.py` 가 PASS 했다. 대상은 nature-demo (CCCC) 이며
+strategies → routes → reviewed_routes → analyses → stitched_routes 다섯 단계가 모두
+완료되었고, 1단계 1경로가 생성되고 analysis 는 acceptable 이었다. 출력 위치는
+`runs/nature-demo` 이다. 단, 이 데모는 저장된 LLM 응답을 재생한 것이다
+(simulated LLM responses replayed: 5). 실제 API 호출이 아니다. 저장 응답 재생과
+실제 호출을 구별해 적는다 (근거: `results/observations.md` §6).
+
+**실제 타깃 계획 미실행 사유**: 공개 저장소는 Gemini 전용이며 `GEMINI_API_KEY` 를
+요구한다. 기본 모델은 `gemini-3.1-pro-preview` 이다. 소스에 `base_url` 이나
+OpenAI 호환 엔드포인트 설정이 없어 Solar Pro 4 로 연결할 수 없다. 수업에서 사용한
+Solar 어댑터는 강사가 제공한 것이며 공개 저장소에 포함되어 있지 않다. 자격증명 미보유로
+실제 타깃 계획은 실행하지 못했다. 이전에 적혀 있던 "수업 기록상 아스피린에서도
+실패했으므로 게피티닙은 성공 가능성이 낮다고 판단했다"는 기술은 본 과제에서 직접
+실험해 확인한 내용이 아니므로 판단 근거에서 제외한다 (근거: `results/observations.md` §6).
+
+SynthEx 설정에 `SYNTHEX_AIZYNTHFINDER_CONFIG` 항목이 있어 AiZynthFinder 로 말단
+분자를 보완하는 기능을 쓸 수 있다. 본 과제에서 사용한 AiZynthFinder config 를 그대로
+연결할 수 있으나 LLM 자격증명이 없어 실행하지 못했다 (근거: `results/observations.md` §6).
+
+**EPI Suite, MOPAC, Discovery Studio Visualizer**: §8 선택 가산점 분석 단계이나
+이번 실행에서는 수행하지 않았다.
 
 ---
 
@@ -414,10 +448,10 @@ Parrot은 USPTO 설정으로 `configs/config_inference_use_uspto.yaml` 를 사�
 
 | 모델 | 상태 | 구분 | 사유 |
 |---|---|---|---|
-| SynthEx | 실행하지 않음 | 설정 오류 / 탐색 실패 구분 필요 | 수업 기록에서 아스피린 1단계도 생성 실패 확인. 구조 편집 단계 ValueError, 재제안 3회 소진. 게피티닙은 더 복잡해 성공 가능성 낮다고 판단. 본 과제 직접 실행 결과 아님. |
+| SynthEx | 설치 및 오프라인 데모 실행 성공, 실제 타깃 계획은 자격증명 미보유로 미실행 | **설정 오류** | 공개 저장소는 Gemini 전용이며 `GEMINI_API_KEY` 를 요구한다. 기본 모델은 `gemini-3.1-pro-preview` 이다. 소스에 `base_url` 이나 OpenAI 호환 엔드포인트 설정이 없어 Solar Pro 4 로 연결할 수 없다. 수업에서 사용한 Solar 어댑터는 강사가 제공한 것이며 공개 저장소에 포함되어 있지 않다. 오프라인 데모(nature-demo, CCCC)는 저장 응답 재생(simulated LLM responses replayed: 5)으로 실행 성공했으나 이는 실제 API 호출이 아니다. 실제 타깃 계획은 자격증명 미보유로 미실행. 이전에 "수업 기록상 아스피린에서도 실패했으므로 게피티닙은 성공 가능성이 낮다고 판단했다"는 기술은 본 과제에서 직접 검증한 내용이 아니므로 판단 근거에서 제외한다. |
 | EPI Suite, MOPAC, Discovery Studio Visualizer | 실행하지 않음 | 선택 단계 미수행 | §8 가산점 분석은 선택 단계이며 이번 실행에서는 수행하지 않음. |
 
-설정 오류와 탐색 실패를 구별해 적는다. 위 표에서 SynthEx는 수업 관찰 기준이므로 본 과제에서 재실행하지 않았으며, 이것이 설정 오류인지 탐색 실패인지 이 보고서에서 판정하지 않는다. EPI Suite, MOPAC, Discovery Studio Visualizer는 선택 단계이므로 미수행을 실패로 분류하지 않는다.
+설정 오류와 탐색 실패를 구별해 적는다. 위 표에서 SynthEx는 **설정 오류**로 분류한다. 공개 저장소가 Gemini 전용이고 Solar 호환 엔드포인트 설정이 없으며 Solar 어댑터가 포함되어 있지 않아 Solar Pro 4 로 연결하지 못했기 때문이다. 이는 탐색 실패(모델이 경로를 못 찾은 것)가 아니라 실행 환경 문제(자격증명·엔드포인트 설정 부재)다. 오프라인 데모는 저장 응답 재생으로 성공했으며 실제 API 호출이 아니다. EPI Suite, MOPAC, Discovery Studio Visualizer는 선택 단계이므로 미수행을 실패로 분류하지 않는다.
 
 ### 7.4 모델이 주지 않는 정보
 

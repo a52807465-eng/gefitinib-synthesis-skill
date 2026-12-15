@@ -91,6 +91,7 @@ Nc1ccc(F)c(Cl)c1 . COc1cc2c(=O)[nH]cnc2cc1F >> COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc
 | 6 | ASKCOS context_recommender 서버가 기동을 완료하지 못함 | Dockerfile이 tensorflow-cpu==2.7.4를 설치하는데 리눅스 ARM용 배포 파일이 없어 --platform linux/amd64로 빌드함. 번역 실행 계층(Rosetta)이 AVX 명령어를 제공하지 않아 TensorFlow가 대체 경로로 동작하며, 기동 후 CPU 99%를 누적 71분간 사용하면서 9901 포트를 열지 못함. 교착이 아니라 실행 불가 수준의 지연임 | 해결 — §5 10번 참조. Docker Desktop 설정에서 Rosetta를 끄고 QEMU 번역으로 전환, RAM 8→10 GiB. 재기동 후 정상 동작 확인. |
 | 9 | rxn_yields (rdkit 2020.03.3.0 + Python 3.6) 설치 불가 | rdkit 2020.03.3.0과 Python 3.6 조합 모두 osx-arm64 배포 파일이 없음. macOS 직접 설치 경로를 열 수 없음 | linux/amd64 컨테이너(continuumio/miniconda3) 안에서 README 절차 그대로 설치. 컨테이너명 `rxnyields-amd64`, conda 환경명 `yields`. torch 1.5.1 / transformers 2.11.0 / simpletransformers 0.34.4 / rxnfp 0.0.7 사용 확인. |
 | 10 | ASKCOS 컨테이너가 기동 후 71분간 9901 포트를 열지 못함 | Rosetta 번역 계층이 AVX 명령어를 제공하지 않아 TensorFlow가 대체 경로로 동작하며 기동이 사실상 완료되지 않음 | Docker Desktop 설정에서 Rosetta를 끄고 QEMU 번역으로 전환, RAM 할당 8 → 10 GiB. 재기동 후 정상 동작 확인. 같은 이미지에서 번역 계층만 바꿔 결과가 달라진 사례. |
+| 11 | SynthEx 를 Solar Pro 4 로 실행할 수 없음 | 공개 저장소가 Gemini 전용이며 OpenAI 호환 엔드포인트 설정이 없음. 수업에서 쓴 Solar 어댑터는 공개 저장소에 미포함 | 미해결. 오프라인 데모까지만 실행 확인 |
 
 실행 환경: macOS (Apple Silicon M3), Python 3.12, conda 환경 `aizynth-env`.
 
@@ -98,13 +99,32 @@ Nc1ccc(F)c(Cl)c1 . COc1cc2c(=O)[nH]cnc2cc1F >> COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc
 
 ## 6. 실행하지 않은 모델과 사유
 
-SynthEx — 실행하지 않았다. 수업 실행 기록에서 아스피린 1단계조차 생성하지 못하고
-  status: failed, current_stage: routes 로 중단된 것이 확인되었다. 중단 원인은 구조 편집
-  단계에서 현재 분자에 없는 원자 번호를 참조한 ValueError 이며 재제안 3회가 소진되었다.
-  게피티닙은 아스피린보다 고리 수와 작용기가 많아 성공 가능성이 낮다고 판단했다.
-  주의: 이 실패 기록은 수업에서 관찰한 실행이며 본 과제에서 직접 실행한 결과가 아니다.
+SynthEx — 오프라인 데모를 확인했다. 저장소
+  https://github.com/schwallergroup/synthex 를 받아 `uv` 로 설치했다.
+  `uv sync --python 3.11 --frozen` 으로 10개 패키지가 설치되었고 Python 3.11.18
+  환경이다. 오프라인 데모(`demo/run_demo.py`)가 PASS 했다. 대상은 nature-demo
+  (CCCC) 이며 strategies → routes → reviewed_routes → analyses →
+  stitched_routes 다섯 단계가 모두 완료되었고, 1단계 1경로가 생성되고 analysis 는
+  acceptable 이었다. 출력 위치는 `runs/nature-demo` 이다.
+  단, 이 데모는 저장된 LLM 응답을 재생한 것이다
+  (simulated LLM responses replayed: 5). 실제 API 호출이 아니다.
+  저장 응답 재생과 실제 호출을 구별해 적는다.
+  실제 타깃 계획은 실행하지 못했다. 사유는 자격증명 미보유다.
+  공개 저장소는 Gemini 전용이며 `GEMINI_API_KEY` 를 요구한다.
+  기본 모델은 `gemini-3.1-pro-preview` 이다.
+  소스에 `base_url` 이나 OpenAI 호환 엔드포인트 설정이 없어
+  Solar Pro 4 로 연결할 수 없다. 수업에서 사용한 Solar 어댑터는
+  강사가 제공한 것이며 공개 저장소에 포함되어 있지 않다.
+  이전에 적혀 있던 "수업 기록상 아스피린에서도 실패했으므로 게피티닙은
+  성공 가능성이 낮다고 판단했다"는 기술은 본 과제에서 직접 검증한 내용이 아니므로
+  판단 근거에서 제외하고, 수업에서 관찰한 별개 실행 기록으로만 남긴다.
 rxn_yields — §5 9번에서 해결. 현재는 linux/amd64 컨테이너 `rxnyields-amd64` 의
   conda 환경 `yields` 에서 실행한다. 귀결된 §10 결과를 함께 본다.
+
+관찰: SynthEx 설정에 `SYNTHEX_AIZYNTHFINDER_CONFIG` 항목이 있어
+  AiZynthFinder 로 말단 분자를 보완하는 기능을 쓸 수 있다.
+  본 과제에서 사용한 AiZynthFinder config 를 그대로 연결할 수 있으나
+  LLM 자격증명이 없어 실행하지 못했다.
 
 ## 7. DRFP 수율 예측 결과
 
