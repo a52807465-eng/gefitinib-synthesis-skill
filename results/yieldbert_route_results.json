@@ -1,0 +1,33 @@
+{
+  "model": "Yield-BERT (rxn_yields)",
+  "checkpoint": "trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
+  "training_set": "Dreher_and_Doyle_input_data.xlsx / sheet FullCV_01 / rows 1-2767",
+  "label_transform": "standardized: (yield - mean) / std",
+  "train_label_mean_percent": 32.70961316731369,
+  "train_label_std_percent": 27.162499161167496,
+  "destandardization": "percent = standardized_output * std + mean",
+  "verification": {
+    "n": 200,
+    "r2_on_heldout": 0.9361023204966353
+  },
+  "steps": [
+    {
+      "step": 1,
+      "reaction_smiles": "ClCCCN1CCOCC1.COc1cc2c(Cl)ncnc2cc1O>>COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1",
+      "reaction_type": "Williamson 에터 합성 (페놀의 O-알킬화)",
+      "raw_model_output_standardized": -0.18317054212093353,
+      "raw_model_output_percent": 27.73424347060324,
+      "applicable_as_yield_prediction": false,
+      "input_includes_conditions": false
+    },
+    {
+      "step": 2,
+      "reaction_smiles": "Nc1ccc(F)c(Cl)c1.COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1>>COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1",
+      "reaction_type": "퀴나졸린 C4 위치의 아릴 아민화",
+      "raw_model_output_standardized": -0.5639952421188354,
+      "raw_model_output_percent": 17.390092876358366,
+      "applicable_as_yield_prediction": true,
+      "input_includes_conditions": false
+    }
+  ]
+}

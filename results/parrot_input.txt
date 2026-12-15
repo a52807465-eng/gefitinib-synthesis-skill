@@ -1,0 +1,2 @@
+ClCCCN1CCOCC1.COc1cc2c(Cl)ncnc2cc1O>>COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1
+Nc1ccc(F)c(Cl)c1.COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1>>COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1

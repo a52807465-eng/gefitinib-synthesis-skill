@@ -10,11 +10,79 @@
       "failure_category": null,
       "note": "DRFP 회귀 예측 실행 (첫 번째 split 사용)",
       "timestamp": "2026-12-15T17:06:24+09:00"
+    },
+    {
+      "stage": "07_parrot",
+      "status": "success",
+      "config_file": "configs/config_inference_use_uspto.yaml",
+      "checkpoint_dir": "outputs/Parrot_train_in_USPTO_Condition_enhance",
+      "use_temperature": false,
+      "command": "docker exec -w /work/Parrot parrot-amd64 conda run -n parrot --no-capture-output python inference.py --config_path configs/config_inference_use_uspto.yaml --input_path /work/og-final/results/parrot_input.txt --output_path /work/og-final/results/parrot_raw.csv --gpu -1",
+      "canonicalize_processed_count": 2,
+      "input_count": 2,
+      "input_smiles": [
+        "ClCCCN1CCOCC1.COc1cc2c(Cl)ncnc2cc1O>>COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1",
+        "Nc1ccc(F)c(Cl)c1.COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1>>COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1"
+      ],
+      "generated_files": [
+        "/Users/haneul/og-final/results/parrot_input.txt",
+        "/Users/haneul/og-final/results/parrot_raw.csv",
+        "/Users/haneul/og-final/results/parrot_smoketest.csv"
+      ],
+      "note": "입력 2건 모두 canonicalize 통과. 1단계 Williamson 에터 합성, 2단계 퀴나졸린 C4 아릴 아민화.",
+      "timestamp": "2026-12-15T17:42:00+09:00"
+    },
+    {
+      "stage": "08_askcos_context",
+      "status": "success",
+      "endpoint": "POST http://localhost:9901/api/v2/condition/FP",
+      "request_body_template": {
+        "smiles": "<반응 SMILES 문자열>",
+        "reagents": [],
+        "n_conditions": 3
+      },
+      "container_image_tag": "registry.gitlab.com/mlpds_mit/askcosv2/askcos2_core/context_recommender:1.0-cpu",
+      "request_seconds_per_step": [
+        6.403769254684448,
+        6.380859136581421
+      ],
+      "generated_files": [
+        "/Users/haneul/og-final/results/askcos_raw.json"
+      ],
+      "note": "각 단계 반응 SMILES를 그대로 요청. 응답은 agents(smi_or_name, role, amt), temperature(K), score 로 구성됨.",
+      "timestamp": "2026-12-15T20:32:00+09:00"
+    },
+    {
+      "stage": "08_askcos_context_n10",
+      "status": "success",
+      "endpoint": "POST http://localhost:9901/api/v2/condition/FP",
+      "request_body_template": {
+        "smiles": "<반응 SMILES 문자열>",
+        "reagents": [],
+        "n_conditions": 10
+      },
+      "container_image_tag": "registry.gitlab.com/mlpds_mit/askcosv2/askcos2_core/context_recommender:1.0-cpu",
+      "request_seconds_per_step": [
+        20.37,
+        20.4
+      ],
+      "generated_files": [
+        "/Users/haneul/og-final/results/askcos_raw_n10.json",
+        "/Users/haneul/og-final/results/askcos_compare_n3_n10.json"
+      ],
+      "note": "n_conditions=10으로 각 단계 반응 SMILES를 그대로 요청. n=3 결과와 비교 표 생성.",
+      "timestamp": "2026-12-15T20:40:00+09:00"
     }
   ],
   "generated_files": [
-    "/Users/haneul/og-final/results/drfp_route_results.json"
+    "/Users/haneul/og-final/results/drfp_route_results.json",
+    "/Users/haneul/og-final/results/parrot_input.txt",
+    "/Users/haneul/og-final/results/parrot_raw.csv",
+    "/Users/haneul/og-final/results/parrot_smoketest.csv",
+    "/Users/haneul/og-final/results/askcos_raw.json",
+    "/Users/haneul/og-final/results/askcos_raw_n10.json",
+    "/Users/haneul/og-final/results/askcos_compare_n3_n10.json"
   ],
   "status": "success",
-  "current_stage": "06_yield_drfp"
+  "current_stage": "08_askcos_context_n10"
 }

@@ -88,7 +88,9 @@ Nc1ccc(F)c(Cl)c1 . COc1cc2c(=O)[nH]cnc2cc1F >> COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc
 | 3 | `aizynthcli` 실행 시 ImportError | `pyarrow` 최신 버전이 NumPy 2.0 이상을 요구하나 `numba` 의존성 때문에 NumPy가 1.26.4로 고정됨 | `pyarrow==18.1.0` 으로 내림 |
 | 4 | 모델 파일을 찾지 못함 | `config.yml` 이 생성되지 않아 직접 작성했는데 상대 경로를 사용함 | 절대 경로로 수정 |
 | 5 | Parrot의 envs_cpu.yaml 로 conda 환경을 생성할 수 없음 | 리눅스 서버 환경을 그대로 내보낸 파일이며 리눅스 전용 패키지(_libgcc_mutex, libgcc-ng, libstdcxx-ng, ld_impl_linux-64)가 빌드 문자열까지 고정되어 있음. 기준 파이썬 3.7은 osx-arm64 빌드가 존재하지 않음 | 미해결 |
-| 6 | ASKCOS context_recommender 서버가 기동을 완료하지 못함 | Dockerfile이 tensorflow-cpu==2.7.4를 설치하는데 리눅스 ARM용 배포 파일이 없어 --platform linux/amd64로 빌드함. 번역 실행 계층(Rosetta)이 AVX 명령어를 제공하지 않아 TensorFlow가 대체 경로로 동작하며, 기동 후 CPU 99%를 누적 71분간 사용하면서 9901 포트를 열지 못함. 교착이 아니라 실행 불가 수준의 지연임 | 미해결. 컨테이너를 중지함. 참고: 이미지 빌드는 3분 12초에 성공했고 모델 파일(v1 148MB, v2 2.9GB)도 모두 받았음 |
+| 6 | ASKCOS context_recommender 서버가 기동을 완료하지 못함 | Dockerfile이 tensorflow-cpu==2.7.4를 설치하는데 리눅스 ARM용 배포 파일이 없어 --platform linux/amd64로 빌드함. 번역 실행 계층(Rosetta)이 AVX 명령어를 제공하지 않아 TensorFlow가 대체 경로로 동작하며, 기동 후 CPU 99%를 누적 71분간 사용하면서 9901 포트를 열지 못함. 교착이 아니라 실행 불가 수준의 지연임 | 해결 — §5 10번 참조. Docker Desktop 설정에서 Rosetta를 끄고 QEMU 번역으로 전환, RAM 8→10 GiB. 재기동 후 정상 동작 확인. |
+| 9 | rxn_yields (rdkit 2020.03.3.0 + Python 3.6) 설치 불가 | rdkit 2020.03.3.0과 Python 3.6 조합 모두 osx-arm64 배포 파일이 없음. macOS 직접 설치 경로를 열 수 없음 | linux/amd64 컨테이너(continuumio/miniconda3) 안에서 README 절차 그대로 설치. 컨테이너명 `rxnyields-amd64`, conda 환경명 `yields`. torch 1.5.1 / transformers 2.11.0 / simpletransformers 0.34.4 / rxnfp 0.0.7 사용 확인. |
+| 10 | ASKCOS 컨테이너가 기동 후 71분간 9901 포트를 열지 못함 | Rosetta 번역 계층이 AVX 명령어를 제공하지 않아 TensorFlow가 대체 경로로 동작하며 기동이 사실상 완료되지 않음 | Docker Desktop 설정에서 Rosetta를 끄고 QEMU 번역으로 전환, RAM 할당 8 → 10 GiB. 재기동 후 정상 동작 확인. 같은 이미지에서 번역 계층만 바꿔 결과가 달라진 사례. |
 
 실행 환경: macOS (Apple Silicon M3), Python 3.12, conda 환경 `aizynth-env`.
 
@@ -101,8 +103,8 @@ SynthEx — 실행하지 않았다. 수업 실행 기록에서 아스피린 1단
   단계에서 현재 분자에 없는 원자 번호를 참조한 ValueError 이며 재제안 3회가 소진되었다.
   게피티닙은 아스피린보다 고리 수와 작용기가 많아 성공 가능성이 낮다고 판단했다.
   주의: 이 실패 기록은 수업에서 관찰한 실행이며 본 과제에서 직접 실행한 결과가 아니다.
-rxn_yields — 실행하지 않았다. Python 3.6과 rdkit 2020.03.3.0 조합을 osx-arm64에서
-  구성할 수 없다. 리눅스 환경 또는 Colab이 필요하다.
+rxn_yields — §5 9번에서 해결. 현재는 linux/amd64 컨테이너 `rxnyields-amd64` 의
+  conda 환경 `yields` 에서 실행한다. 귀결된 §10 결과를 함께 본다.
 
 ## 7. DRFP 수율 예측 결과
 
@@ -116,7 +118,84 @@ rxn_yields — 실행하지 않았다. Python 3.6과 rdkit 2020.03.3.0 조합을
       학습 자료에 100%를 초과하는 수율 기록(최대 102.97%)이 포함되어 있다.
 근거 파일: results/drfp_route_results.json
 
+## 10. Yield-BERT 수율 예측 결과
+
+- 체크포인트: `trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10`
+- 학습 자료: `Dreher_and_Doyle_input_data.xlsx` 시트 `FullCV_01` 의 1~2767행
+- 라벨 변환: 학습 시 `(수율 - 평균) / 표준편차` 로 표준화했다. 따라서 모델 출력은
+  퍼센트가 아니며 `퍼센트 = 출력 × 표준편차 + 평균` 으로 되돌려야 한다.
+  재현한 학습 평균 **32.7096%**, 표준편차 **27.1625%**.
+- 검증: 학습에 쓰지 않은 200건으로 되돌린 값과 실제 수율을 비교해 **R² 0.9361**.
+  되돌리는 계산이 맞다는 근거로 기록한다.
+- 결과: 1단계 표준화 출력 **-0.1832** → **27.73%**, 2단계 **-0.5640** → **17.39%**
+- `input_includes_conditions`: false. 학습 입력에는 Pd·리간드·염기가 항상
+  포함되어 있었으나 본 예측 입력에는 없다.
+- 근거 파일: `results/yieldbert_route_results.json`, `scripts/yieldbert_infer.py`
+
+## 11. ASKCOS 조건 추천 결과
+
+- 엔드포인트: `POST /api/v2/condition/FP`
+- 요청 본문: `{"smiles": "<반응 SMILES 문자열>", "reagents": [], "n_conditions": 3}`
+  - `smiles` 는 문자열이다. SKILL.md 4.3절이 리스트로 적고 있는 것은 오류이며 수정 대상이다.
+  - 이로써 4.3절의 미확인 사항이 해결되었음을 명시한다.
+- 컨테이너 이미지 태그: `registry.gitlab.com/mlpds_mit/askcosv2/askcos2_core/context_recommender:1.0-cpu`
+- 요청 소요 시간: 첫 요청 62초, 이후 요청 약 6.4초
+  - 첫 요청 지연은 서버 기동 직후 캐시 초기화 등으로 추정되나 정확한 원인은 확인하지 않았다.
+- 기동 성공 경위:
+  - Docker Desktop 의 Rosetta 를 끄고 QEMU 번역으로 바꾼 뒤 기동에 성공했다.
+  - AVX 미지원 경고는 여전히 출력되지만 서버는 정상 기동했다.
+  - 같은 이미지에서 번역 계층만 바꿔 결과가 달라진 사례로 기록한다.
+  - 상세: §5 6번·10번 참조.
+
+### 1단계 Williamson 에터 합성 (페놀 O-알킬화) — 상위 3개 후보
+
+| 순위 | temperature | agents (role 없는 성분만) |
+|------|-------------|---------------------------|
+| 1 | 97.52 °C (370.67 K) | DMF (CN(C)C=O), 탄산칼륨 계열 (O=C(O[K])O[K]) |
+| 2 | 88.73 °C (361.88 K) | DMF (CN(C)C=O), 탄산칼륨 계열 (O=C(O[K])O[K]), 이염화탄소 (ClCCl) |
+| 3 | 98.68 °C (371.83 K) | DMF (CN(C)C=O), 물 (H2O), 탄산칼륨 계열 (O=C(O[K])O[K]) |
+
+- 후보 3의 물 amt 는 1088.39 로 다른 성분보다 매우 크다. 알킬 염화물을 쓰는 Williamson 에터 합성에서 물이 과량이면 가수분해 경쟁 반응이 가능하다. 이는 성분 간 충돌이 아니라 반응 선택성 문제로 분류한다.
+- amt 에는 물리 단위가 없으므로 이 값을 당량으로 읽지 않는다.
+
+### 2단계 퀴나졸린 C4 아릴 아민화 — 상위 3개 후보
+
+| 순위 | temperature | agents (role 없는 성분만) |
+|------|-------------|---------------------------|
+| 1 | 37.98 °C (311.13 K) | 염소화물/염산 계열 (Cl), 이소프로판올 (CC(C)O) |
+| 2 | 38.67 °C (311.82 K) | 이소프로판올 (CC(C)O) |
+| 3 | 41.49 °C (314.64 K) | 염소화물/염산 계열 (Cl), 1,3-디옥솔란 (C1COCCO1), 이소프로판올 (CC(C)O) |
+
+- 응답에서 `Cl` 은 염화수소(HCl)로 해석한다. 염소 기체(Cl2)는 `ClCl` 로 표기되므로 이와 구분한다.
+- 이전 요약에서 "염소(Cl2)"로 표기한 것은 오류이며, 여기서는 수정한다.
+
+### 두 모델(ASKCOS vs Parrot) 공통 성분
+
+- 1단계: ASKCOS 1순위 DMF + 탄산칼륨 계열, Parrot 1순위 solvent1 DMF + reagent1 탄산칼륨 계열 → 두 모델 공통
+- 2단계: ASKCOS 1순위 이소프로판올 + Cl(HCl), Parrot top-1 solvent1 이소프로판올, top-2 reagent1 Cl(HCl) → 두 모델 공통
+- 이전에 "두 모델 공통 성분 없음"으로 적은 것은 틀렸다. 실제로는 양쪽 단계 모두 일치한다.
+
+### 1단계 후보 3의 물 과량 관찰 (충돌 아님)
+
+- 1단계 후보 3의 성분은 DMF, 물, 탄산칼륨 계열 뿐이며 수소화물이나 알킬금속은 없다.
+- 이전에 이 후보를 "충돌 있음"으로 판정한 것은 후보에 없는 성분을 가정한 판정이었으므로 철회한다.
+- 대신 물의 amt 가 1088.39 로 매우 크다는 점을 기록한다. 알킬 염화물을 쓰는 Williamson 에터 합성에서 물이 과량이면 가수분해 경쟁 반응이 가능하다. 이는 성분 간 충돌이 아니라 반응 선택성 문제로 분류한다.
+- amt 에는 물리 단위가 없으므로 이 값을 당량으로 읽지 않는다.
+
+근거 파일: `results/askcos_raw.json`
+
 ## 8. 해석상 주의할 점
+
+### 두 수율 모델의 불일치
+
+2단계에 대해 DRFP 37.51%, Yield-BERT 17.39%로 20 퍼센트포인트 넘게 차이가 난다.
+같은 반응군으로 학습했다고 하는 두 모델이 같은 입력에 크게 다른 값을 낸다.
+
+각 모델의 예측값이 자기 학습 자료 평균 근처에 있다. DRFP 학습 평균 40.58%에
+예측 38.75%·37.51%, Yield-BERT 학습 평균 32.71%에 예측 27.73%·17.39%로
+모두 평균에서 1 표준편차 안쪽이다. 학습 반응군 밖 입력에서 평균 쪽 값을
+내는 경향으로 읽을 수 있으나, 관찰한 반응이 2건뿐이므로 단정하지 않고
+경향으로만 적는다.
 
 ### 2단계의 메커니즘과 학습 반응군의 차이
 
@@ -136,16 +215,37 @@ rxn_yields — 실행하지 않았다. Python 3.6과 rdkit 2020.03.3.0 조합을
 없다. 결과 파일의 input_includes_conditions 필드가 false 인 이유이며,
 민감도 분석은 이 차이를 보이기 위해 학습 자료의 조건 조합을 대입한 것이다.
 
-### SKILL.md 4.3절의 미확인 사항
+### ASKCOS n_conditions 값에 따른 결과 집합 변화
+
+ASKCOS context_recommender의 `n_conditions` 매개변수에 따라 반환되는 후보 집합이 달라지는 것이 확인되었다.
+`n_conditions=3`으로 요청했을 때와 `n_conditions=10`으로 요청했을 때 후보 순서와 구성이 같지 않다.
+
+게피티닙 경로 2단계에 대해 두 요청을 실행해 비교했다.
+- n=3 결과 3개(후보 1·2·3)는 n=10 목록의 1·2·3위와 정확히 일치했다.
+- n=10 목록의 4~10위 후보는 n=3 요청에서는 반환되지 않았다.
+- 즉 이 경로에서는 n=3이 상위 3개를 단순히 잘라낸 것과 같았으나, 이것이 일반적이라고 단정하지 않는다.
+
+예제 반응 `CCBr.O>>CCO`에서 n=3으로 요청했을 때 돌아온 3개는
+n=10 목록의 3·4·5위였고, 1·2위는 빠져 있었다(관찰 기록 참조).
+이 예에서는 단순 상위 절단이 아님을 직접 확인했다.
+
+따라서 n=3 결과만으로 "1순위 조건"을 확정하는 것은 위험하며,
+필요하면 더 큰 n_conditions 값으로 재확인해야 한다.
+본 과제에서는 n=3과 n=10을 모두 실행했고, 두 결과 파일을 모두 보존한다.
+
+근거: results/askcos_raw.json (n=3), results/askcos_raw_n10.json (n=10),
+비교 표 results/askcos_compare_n3_n10.json.
+
+### SKILL.md 4.3절의 미확인 사항 — 해결
 
 SKILL.md 4.3절은 ASKCOS 요청 본문의 smiles 를 리스트로 적고 있으나,
-저장소 README 의 예시는 모두 문자열이다. 서버가 기동되지 않아 실제 요청으로
-확인하지 못했다. 서버 실행에 성공하면 확인 후 SKILL.md 를 수정한다.
+실제 API 명세와 서버 응답은 모두 문자열이다. 이로써 4.3절의 미확인 사항이 해결되었다.
+서버 기동 후 실제 요청으로 확인 완료. SKILL.md 를 수정 대상이다.
 
 ## 작성 중 — 다음 실행에서 채울 항목
 
-- [ ] ASKCOS 조건 추천 결과와 성분 충돌 검토
-- [ ] Parrot 조건 추천 결과
-- [ ] Yield-BERT 수율 예측 (2단계는 적용 가능 예상)
+- [x] ASKCOS 조건 추천 결과와 성분 충돌 검토
+- [x] Parrot 조건 추천 결과
+- [x] Yield-BERT 수율 예측 (2단계는 적용 가능 예상)
 - [x] DRFP 회귀 수율 예측
 - [ ] 조건 모델이 추천한 온도에서의 물질 상태 (EPI Suite)
