@@ -94,14 +94,6 @@ Nc1ccc(F)c(Cl)c1 . COc1cc2c(=O)[nH]cnc2cc1F >> COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc
 
 ---
 
-## 작성 중 — 다음 실행에서 채울 항목
-
-- [ ] ASKCOS 조건 추천 결과와 성분 충돌 검토
-- [ ] Parrot 조건 추천 결과
-- [ ] Yield-BERT 수율 예측 (2단계는 적용 가능 예상)
-- [x] DRFP 회귀 수율 예측
-- [ ] 조건 모델이 추천한 온도에서의 물질 상태 (EPI Suite)
-
 ## 6. 실행하지 않은 모델과 사유
 
 SynthEx — 실행하지 않았다. 수업 실행 기록에서 아스피린 1단계조차 생성하지 못하고
@@ -125,3 +117,9 @@ rxn_yields — 실행하지 않았다. Python 3.6과 rdkit 2020.03.3.0 조합을
 근거 파일: results/drfp_route_results.json
 
 ## 작성 중 — 다음 실행에서 채울 항목
+
+- [ ] ASKCOS 조건 추천 결과와 성분 충돌 검토
+- [ ] Parrot 조건 추천 결과
+- [ ] Yield-BERT 수율 예측 (2단계는 적용 가능 예상)
+- [x] DRFP 회귀 수율 예측
+- [ ] 조건 모델이 추천한 온도에서의 물질 상태 (EPI Suite)
