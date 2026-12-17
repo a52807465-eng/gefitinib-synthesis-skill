@@ -344,6 +344,7 @@ Yield-BERT와 DRFP 회귀 모델은 **아릴 할라이드 + 아민의 Buchwald�
 
 반응 온도는 조건 모델(ASKCOS)의 1순위 후보 `temperature` 를 쓴다.
 
+- **실행 스크립트**: `scripts/08_episuite_states.py`
 - **출력 파일**: `results/episuite_states.json` — 물질마다 `mp_used`, `bp_used`,
   `value_source`(experimental 또는 estimated), 단계별 `state`
 - **해석 주의**:
@@ -359,6 +360,17 @@ Yield-BERT와 DRFP 회귀 모델은 **아릴 할라이드 + 아민의 Buchwald�
    반응물 pKa가 염기 짝산 pKa보다 작으면 탈양성자화가 가능하다
 
 ### 7.3 Discovery Studio Visualizer — 반응물 접근성
+
+Discovery Studio Visualizer는 윈도우 전용이라 Apple Silicon 맥에서는 쓸 수 없다.
+수업 자료도 그림을 RDKit과 Jmol로 만들었으므로 같은 절차를 RDKit으로 수행한다.
+
+- **실행**: `python scripts/11_accessibility.py` → `results/accessibility.json`
+- **그림**: `python scripts/12_render_centers.py` → `assets/accessibility_step*.png`
+- 반응 중심에서 접근 방향으로 3.0 Å 떨어진 지점을 잡고 그 주위 3.5 Å 이내의
+  원자 수를 센다. 반응 중심과 직접 결합한 원자는 제외하고, 저에너지 형태
+  20개의 평균을 적는다.
+- **해석 주의**: 입체적 가림만 측정하며 전자적 요인은 보지 못한다. 같은 평면
+  고리 위의 두 탄소는 고리면 수직 방향에서 구분되지 않으므로 수치가 같게 나온다.
 구조 열기 → 반응 중심 원자 표시 → CPK(공간 채움) 표시 → 친핵체가 들어오는
 방향(끊어질 결합의 반대쪽)에서 보기. 접근 지점 3.5 Å 이내 원자 수와 가장
 가까운 원자까지의 거리를 표로 적는다.
