@@ -1,0 +1,139 @@
+{
+  "source": "EPI Suite web (episuite.dev)",
+  "queried_on": "2026-12-17",
+  "input_mode": "SMILES (raw) / CAS",
+  "step_temperatures": {
+    "1": {
+      "K": 370.67,
+      "C": 97.52
+    },
+    "2": {
+      "K": 311.13,
+      "C": 37.98
+    }
+  },
+  "compounds": [
+    {
+      "smiles": "ClCCCN1CCOCC1",
+      "name": "4-(3-클로로프로필)모르폴린",
+      "cas": "7357-67-7",
+      "role": "reactant",
+      "steps": [
+        1
+      ],
+      "mp_est": 31.44,
+      "mp_exp": null,
+      "bp_est": 241.0,
+      "bp_exp": null,
+      "mp_used": 31.44,
+      "bp_used": 241.0,
+      "value_source": "estimated",
+      "states": {
+        "1": {
+          "temperature_c": 97.52,
+          "state": "액체",
+          "solvent_needed": false
+        }
+      }
+    },
+    {
+      "smiles": "COc1cc2c(Cl)ncnc2cc1O",
+      "name": "4-클로로-7-메톡시퀴나졸린-6-올",
+      "cas": "574745-97-4",
+      "role": "reactant",
+      "steps": [
+        1
+      ],
+      "mp_est": 138.0,
+      "mp_exp": null,
+      "bp_est": 357.0,
+      "bp_exp": null,
+      "mp_used": 138.0,
+      "bp_used": 357.0,
+      "value_source": "estimated",
+      "states": {
+        "1": {
+          "temperature_c": 97.52,
+          "state": "고체",
+          "solvent_needed": true
+        }
+      }
+    },
+    {
+      "smiles": "COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1",
+      "name": "4-클로로-7-메톡시-6-(3-모르폴리노프로폭시)퀴나졸린",
+      "cas": "199327-59-8",
+      "role": "product(1)/reactant(2)",
+      "steps": [
+        1,
+        2
+      ],
+      "mp_est": 191.0,
+      "mp_exp": null,
+      "bp_est": 453.0,
+      "bp_exp": null,
+      "mp_used": 191.0,
+      "bp_used": 453.0,
+      "value_source": "estimated",
+      "states": {
+        "1": {
+          "temperature_c": 97.52,
+          "state": "고체",
+          "solvent_needed": true
+        },
+        "2": {
+          "temperature_c": 37.98,
+          "state": "고체",
+          "solvent_needed": true
+        }
+      }
+    },
+    {
+      "smiles": "Nc1ccc(F)c(Cl)c1",
+      "name": "3-클로로-4-플루오로아닐린",
+      "cas": "367-21-5",
+      "role": "reactant",
+      "steps": [
+        2
+      ],
+      "mp_est": 35.37,
+      "mp_exp": 45.5,
+      "bp_est": 231.0,
+      "bp_exp": 228.0,
+      "mp_used": 45.5,
+      "bp_used": 228.0,
+      "value_source": "experimental",
+      "states": {
+        "2": {
+          "temperature_c": 37.98,
+          "state": "고체",
+          "solvent_needed": true,
+          "state_if_estimated_used": "액체"
+        }
+      }
+    },
+    {
+      "smiles": "COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1",
+      "name": "게피티닙",
+      "cas": "184475-35-2",
+      "role": "product",
+      "steps": [
+        2
+      ],
+      "mp_est": 239.0,
+      "mp_exp": null,
+      "bp_est": 556.0,
+      "bp_exp": null,
+      "mp_used": 239.0,
+      "bp_used": 556.0,
+      "value_source": "estimated",
+      "states": {
+        "2": {
+          "temperature_c": 37.98,
+          "state": "고체",
+          "solvent_needed": true
+        }
+      }
+    }
+  ]
+}

@@ -317,9 +317,32 @@ Yield-BERT와 DRFP 회귀 모델은 **아릴 할라이드 + 아민의 Buchwald�
 ## 7. 가산점 분석 (선택)
 
 ### 7.1 EPI Suite — 반응 온도에서의 물질 상태
-반응물·생성물을 CAS 번호로 조회해 녹는점·끓는점을 읽고 조건 모델의 반응
-온도와 비교한다. 실험값이 추정값보다 우선한다.
+
+조회는 **EPI Suite 웹(https://episuite.dev)** 에서 한다. 데스크톱 EPI Suite는
+윈도우 전용이라 Apple Silicon 맥에서는 설치할 수 없다.
+
+조회 절차:
+1. 검색창에 CAS 번호를 먼저 넣는다. 물질 이름이 뜨면 그것을 고른다.
+2. 이름이 뜨지 않고 `Use raw SMILES (no experimental data)` 만 뜨면 SMILES로
+   조회한다. 의약품 중간체는 CAS 데이터베이스에 없는 경우가 많다.
+3. 결과 화면에서 **MPBP (Melting Point / Boiling Point)** 카드만 읽는다.
+   Log Kow·Water Solubility·Vapor Pressure 등 다른 카드는 이 분석과 무관하다.
+4. EXPERIMENTAL 칸에 값이 있으면 그 값을 쓰고 `Not available` 이면 ESTIMATED
+   값을 쓴다. **어느 쪽을 썼는지 결과 파일에 함께 적는다.**
+
+판정 기준:
 반응 온도 < 녹는점 → 고체, 용매 필요 · 반응 온도 > 끓는점 → 기화, 밀폐 또는 과량
+· 그 사이 → 액체
+
+반응 온도는 조건 모델(ASKCOS)의 1순위 후보 `temperature` 를 쓴다.
+
+- **출력 파일**: `results/episuite_states.json` — 물질마다 `mp_used`, `bp_used`,
+  `value_source`(experimental 또는 estimated), 단계별 `state`
+- **해석 주의**:
+  - EPI Suite 값은 대부분 **구조 기반 추정값**이며 측정값이 아니다
+  - 추정값과 실험값이 다르면 판정이 뒤집힐 수 있다. 반응 온도가 두 값 사이에
+    있는 물질을 찾아 한계점 절에 적는다
+  - `e+2` 는 지수 표기다. `2.41e+2` 는 241 °C 다
 
 ### 7.2 MOPAC — 추천 염기의 적합성
 1. `CHARGES` 로 전하 점검 (짝염기는 전체 전하 −1)
@@ -402,6 +425,8 @@ Yield-BERT와 DRFP 회귀 모델은 **아릴 할라이드 + 아민의 Buchwald�
    생략했거나 메커니즘이 맞지 않는 경로·조건 (`observations.md`)
 6. **설치·재현 과정에서 막힌 지점** — 공개된 저장소가 현재 환경에서 그대로
    동작하지 않은 경우. 증상·원인·조치를 표로 적는다 (`observations.md`)
+7. **추정값과 실험값이 다른 물성** — 물성 조회에서 실험값이 없어 추정값을
+   쓴 경우, 그리고 두 값이 상태 판정을 뒤집는 경우 (`observations.md`)
 
 각 항목은 "무엇이 안 되었는가 → 왜 그런가 → 실험자는 무엇으로 보완해야 하는가"
 세 문장으로 쓴다.
@@ -425,3 +450,4 @@ Yield-BERT와 DRFP 회귀 모델은 **아릴 할라이드 + 아민의 Buchwald�
 | 2 | ASKCOS 요청 형식이 미확인이었고 smiles 를 리스트로 적고 있었음 | §4.3 | 서버 실행으로 문자열임을 확인해 수정 |
 | 3 | Apple Silicon 설치 불가 모델의 실행 방법이 없었음 | §0.1 | 컨테이너 실행과 Rosetta 설정을 명시 |
 | 4 | Yield-BERT 출력을 퍼센트로 오인할 수 있었음 | §4.5 | 표준화 되돌리기와 검증 절차를 명시 |
+| 5 | EPI Suite를 맥에 설치할 수 없고 CAS로 조회되지 않았음 | §7.1 | 웹(episuite.dev) 조회 절차와 MPBP 카드만 읽기를 명시 |

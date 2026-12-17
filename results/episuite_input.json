@@ -1,0 +1,98 @@
+[
+  {
+    "smiles": "COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1",
+    "role": "product",
+    "steps": [
+      1,
+      2
+    ],
+    "name": null,
+    "cas": null,
+    "molecular_formula": "C16H20ClN3O3",
+    "molecular_weight": 337.807,
+    "temperatures": [
+      {
+        "step": 1,
+        "temperature_K": 370.6737306654453,
+        "temperature_C": 97.5237
+      },
+      {
+        "step": 2,
+        "temperature_K": 311.13261648416517,
+        "temperature_C": 37.9826
+      }
+    ]
+  },
+  {
+    "smiles": "ClCCCN1CCOCC1",
+    "role": "reactant",
+    "steps": [
+      1
+    ],
+    "name": null,
+    "cas": null,
+    "molecular_formula": "C7H14ClNO",
+    "molecular_weight": 163.648,
+    "temperatures": [
+      {
+        "step": 1,
+        "temperature_K": 370.6737306654453,
+        "temperature_C": 97.5237
+      }
+    ]
+  },
+  {
+    "smiles": "COc1cc2c(Cl)ncnc2cc1O",
+    "role": "reactant",
+    "steps": [
+      1
+    ],
+    "name": null,
+    "cas": null,
+    "molecular_formula": "C9H7ClN2O2",
+    "molecular_weight": 210.62,
+    "temperatures": [
+      {
+        "step": 1,
+        "temperature_K": 370.6737306654453,
+        "temperature_C": 97.5237
+      }
+    ]
+  },
+  {
+    "smiles": "COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1",
+    "role": "product",
+    "steps": [
+      2
+    ],
+    "name": null,
+    "cas": null,
+    "molecular_formula": "C22H24ClFN4O3",
+    "molecular_weight": 446.91,
+    "temperatures": [
+      {
+        "step": 2,
+        "temperature_K": 311.13261648416517,
+        "temperature_C": 37.9826
+      }
+    ]
+  },
+  {
+    "smiles": "Nc1ccc(F)c(Cl)c1",
+    "role": "reactant",
+    "steps": [
+      2
+    ],
+    "name": null,
+    "cas": null,
+    "molecular_formula": "C6H5ClFN",
+    "molecular_weight": 145.564,
+    "temperatures": [
+      {
+        "step": 2,
+        "temperature_K": 311.13261648416517,
+        "temperature_C": 37.9826
+      }
+    ]
+  }
+]
