@@ -1,0 +1,42 @@
+{
+  "method": "RDKit ETKDGv3 + MMFF94",
+  "n_conformers": 20,
+  "approach_distance_A": 3.0,
+  "count_radius_A": 3.5,
+  "note": "Discovery Studio Visualizer 는 윈도우 전용이라 RDKit 으로 같은 절차를 수행했다",
+  "centers": [
+    {
+      "label": "1단계 알킬 염화물 탄소",
+      "atom_name": "C-Cl 탄소",
+      "atom_index": 1,
+      "mode": "backside",
+      "n_conformers": 20,
+      "mean_atoms_within_3.5A": 4.4,
+      "min_atoms": 1,
+      "max_atoms": 13,
+      "mean_nearest_atom_A": 1.64
+    },
+    {
+      "label": "2단계 퀴나졸린 C4",
+      "atom_name": "퀴나졸린 C4 (Cl 결합)",
+      "atom_index": 5,
+      "mode": "ring_face",
+      "n_conformers": 20,
+      "mean_atoms_within_3.5A": 0.0,
+      "min_atoms": 0,
+      "max_atoms": 0,
+      "mean_nearest_atom_A": 3.75
+    },
+    {
+      "label": "2단계 퀴나졸린 C2 (비교군)",
+      "atom_name": "퀴나졸린 C2 (N-CH-N)",
+      "atom_index": 8,
+      "mode": "ring_face",
+      "n_conformers": 20,
+      "mean_atoms_within_3.5A": 0.0,
+      "min_atoms": 0,
+      "max_atoms": 0,
+      "mean_nearest_atom_A": 3.75
+    }
+  ]
+}

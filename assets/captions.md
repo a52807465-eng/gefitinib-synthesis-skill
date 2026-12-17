@@ -15,3 +15,6 @@
 **그림 3.** 2단계 · 퀴나졸린 C4 위치의 아릴 아민화
 
 반응 SMILES: `Nc1ccc(F)c(Cl)c1.COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1>>COc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCCCN1CCOCC1`
+
+accessibility_step1.png: 1단계 반응 중심 · 알킬 염화물 탄소(주황) · ClCCCN1CCOCC1
+accessibility_step2.png: 2단계 반응 중심 · 퀴나졸린 C4(주황)와 비교군 C2(파랑) · COc1cc2c(Cl)ncnc2cc1OCCCN1CCOCC1

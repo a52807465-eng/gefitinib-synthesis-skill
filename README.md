@@ -148,3 +148,12 @@ python scripts/applicability.py "Ic1ccccn1.Cc1ccc(N)cc1>>Cc1ccc(Nc2ccccn2)cc1"
 - `results/` 의 원본 출력은 지우지 않는다. 보고서의 근거 파일이다
 - 보고서가 마음에 들지 않으면 보고서를 고치지 말고 `SKILL.md` 를 고쳐
   다시 생성한다 (`SKILL.md` §9)
+
+## 재현 범위
+
+`results/` 에 모든 모델 출력이 포함되어 있으므로, 모델을 다시 실행하지 않고
+SKILL.md 를 호출해 보고서만 재생성할 수 있다. 이것이 이 저장소가 보장하는 재현 범위다.
+
+모델을 처음부터 다시 실행하려면 위 선행 조건(컨테이너 3개, Rosetta 해제,
+AiZynthFinder 모델 파일 별도 다운로드)이 모두 갖춰져야 한다.
+AiZynthFinder 모델 파일과 ZINC 재고(663 MB)는 용량 때문에 저장소에 포함하지 않았다.
