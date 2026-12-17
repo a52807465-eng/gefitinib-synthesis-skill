@@ -44,8 +44,8 @@ conda init zsh          # 실행 후 터미널을 새로 연다
 
 ### 2단계. 이 스킬의 기본 환경 (로컬에서 바로 돌아간다)
 ```bash
-conda create -n synthrep python=3.11 -y
-conda activate synthrep
+conda create -n aizynth-env python=3.11 -y
+conda activate aizynth-env
 pip install rdkit drfp scikit-learn pandas requests
 ```
 
@@ -102,13 +102,38 @@ cd <데이터폴더> && download_public_data .
 `manifest.json` 에 `failure_category: "설정 오류"` 로 남기고 보고서의
 한계점 절에 적는다. 추정값을 만들어 채우지 않는다.
 
+## 선행 조건
+
+1. **Docker 컨테이너 세 개**가 필요하다.
+   - `parrot-amd64` (continuumio/miniconda3, --platform linux/amd64)
+   - `rxnyields-amd64` (continuumio/miniconda3, --platform linux/amd64)
+   - `context_recommender` (ASKCOS, registry.gitlab.com/mlpds_mit/askcosv2/askcos2_core/context_recommender:1.0-cpu)
+2. **Docker Desktop 설정에서 Rosetta를 꺼야 ASKCOS가 기동한다.** SKILL.md §0.1에 설명이 있다.
+   "Use Rosetta for x86_64/amd64 emulation on Apple Silicon" 을 끈다.
+3. **AiZynthFinder 모델 파일은 `download_public_data`로 따로 받는다.** 용량이 커서 저장소에 없다.
+4. **`aizynth_data/config.template.yml`을 `config.yml`로 복사해 쓴다.** 경로는 상대 경로다.
+
 ## 실행
 
 ```bash
-conda activate synthrep
+conda activate aizynth-env
 
+# 1) 입력 확인
 python scripts/00_setup_check.py --input "<SMILES>" --name "<물질명>"
-# ... 경로·조건·수율 스크립트 ...
+
+# 2) 경로 — AiZynthFinder
+aizynthcli --config config.yml --smiles smiles.txt --output out.json.gz
+python scripts/01_extract_route.py --list
+python scripts/01_extract_route.py --target <트리인덱스> --route <경로인덱스> --name "<물질명>"
+
+# 3) 조건 — ASKCOS (컨테이너 서버에 POST 요청, §4.3 참고)
+# 4) 조건 — Parrot (컨테이너에서 inference.py 실행)
+# 5) 산출율 — Yield-BERT
+python scripts/yieldbert_infer.py
+# 6) 산출율 — DRFP
+python scripts/06_yield_drfp.py --route results/route_reactions.json --conditions results/askcos_raw.json
+
+# 7) 구조 이미지 생성
 python scripts/07_render_structures.py
 ```
 

@@ -85,19 +85,22 @@ linux/amd64 컨테이너 안에서 실행한다. 각 모델이 어느 컨테이�
 | Yield-BERT (rxn_yields) | `rxnyields-amd64` (continuumio/miniconda3, --platform linux/amd64) | `yields` | `scripts/yieldbert_infer.py` 실행 |
 
 ```bash
-# 경로 (둘 중 가능한 것을 쓰고, 둘 다 돌렸으면 비교한다)
-python scripts/01_route_synthex.py       --smiles "<SMILES>"
-python scripts/02_route_aizynthfinder.py --smiles "<SMILES>" --n-routes 5
+# 경로
+# SynthEx: SKILL.md 지시에 따라 내부 LLM(Solar Pro 4)이 경로를 생성·편집한다
+# AiZynthFinder: aizynthcli로 탐색한 뒤 01_extract_route.py로 정방향 반응식을 추출한다
+python scripts/01_extract_route.py --list
+python scripts/01_extract_route.py --target <트리인덱스> --route <경로인덱스> --name "<물질명>"
 
-# 조건 (단계마다 상위 3개)
-python scripts/03_conditions_askcos.py --route results/route_reactions.json --top-k 3
-python scripts/04_conditions_parrot.py --route results/route_reactions.json --top-k 3
+# 조건
+# ASKCOS: 컨테이너 서버에 POST 요청으로 조건 후보를 받는다 (요청 형식은 §4.3 참고)
+# Parrot: 컨테이너 안에서 inference.py를 실행한다 (명령은 아래 표 참고)
+# 실행 절차: parrot_raw.csv의 빈 rxn_smiles 칸을 위 행 값으로 채운 뒤 단계와 후보를 대응시킨다
 
 # 산출율 (적용 범위 판정이 먼저 돈다)
-python scripts/05_yield_yieldbert.py --route results/route_reactions.json \
-       --conditions results/askcos_raw.json
-python scripts/06_yield_drfp.py      --route results/route_reactions.json \
-       --conditions results/askcos_raw.json
+# Yield-BERT: scripts/yieldbert_infer.py 실행
+python scripts/yieldbert_infer.py
+# DRFP: scripts/06_yield_drfp.py 실행
+python scripts/06_yield_drfp.py --route results/route_reactions.json --conditions results/askcos_raw.json
 ```
 
 ### 2-3. 기록 읽기
@@ -112,9 +115,9 @@ python scripts/06_yield_drfp.py      --route results/route_reactions.json \
 보고서의 주장마다 대응하는 기록·파일을 붙인다.
 ```bash
 python scripts/07_render_structures.py --route results/route_reactions.json
-python scripts/10_collect_summary.py
 ```
-`results/summary.json` 이 주장과 근거 파일의 대응표가 된다.
+근거 연결은 `results/observations.md` 와 `results/` 의 원본 파일을 직접 참조한다.
+주장과 근거 파일의 대응은 보고서 작성 시 사람이 적는다.
 
 ### 2-6. 보고서 저장
 `results/REPORT.md` 를 쓰고 DOCX 또는 PDF로 변환한 뒤 **파일이 실제로
@@ -362,8 +365,8 @@ Yield-BERT와 DRFP 회귀 모델은 **아릴 할라이드 + 아민의 Buchwald�
 
 ## 8. 보고서 작성 지침
 
-`results/summary.json` 과 `results/manifest.json`, 원본 파일을 읽고
-`results/REPORT.md` 를 쓴다. **최대 20쪽.**
+`results/manifest.json` 과 원본 파일을 읽고
+`results/REPORT.md` 를 쓴다. 근거 연결은 `results/observations.md` 와 `results/` 의 원본 파일을 직접 참조한다. **최대 20쪽.**
 
 ### 8.1 목차
 1. 서론 — 타깃 물질 선정 이유
@@ -451,3 +454,4 @@ Yield-BERT와 DRFP 회귀 모델은 **아릴 할라이드 + 아민의 Buchwald�
 | 3 | Apple Silicon 설치 불가 모델의 실행 방법이 없었음 | §0.1 | 컨테이너 실행과 Rosetta 설정을 명시 |
 | 4 | Yield-BERT 출력을 퍼센트로 오인할 수 있었음 | §4.5 | 표준화 되돌리기와 검증 절차를 명시 |
 | 5 | EPI Suite를 맥에 설치할 수 없고 CAS로 조회되지 않았음 | §7.1 | 웹(episuite.dev) 조회 절차와 MPBP 카드만 읽기를 명시 |
+| 6 | SKILL.md가 존재하지 않는 스크립트를 실행하라고 적고 있었음 | 2-2절, 2-5절 | 실제 실행 방법으로 수정하고 summary.json 참조 제거 |

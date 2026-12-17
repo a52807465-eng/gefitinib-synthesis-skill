@@ -1,0 +1,9 @@
+expansion:
+  uspto:
+    - ./aizynth_data/uspto_model.onnx
+    - ./aizynth_data/uspto_templates.csv.gz
+  ringbreaker:
+    - ./aizynth_data/uspto_ringbreaker_model.onnx
+    - ./aizynth_data/uspto_ringbreaker_templates.csv.gz
+stock:
+  zinc: ./aizynth_data/zinc_stock.hdf5
